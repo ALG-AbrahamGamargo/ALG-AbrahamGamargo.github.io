@@ -94,7 +94,7 @@ export function Nav() {
                 </motion.a>
               ))}
             </nav>
-            <a className="btn mobile-menu__cta" href="mailto:vprestocknet@gmail.com" onClick={() => setOpen(false)}>
+            <a className="btn mobile-menu__cta" href="mailto:aionelmindalg@gmail.com" onClick={() => setOpen(false)}>
               Escribirme
             </a>
           </motion.div>
