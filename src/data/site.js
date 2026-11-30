@@ -1,4 +1,4 @@
-export const EMAIL = 'aionelmindalg@gmail.com'
+export const EMAIL = 'porestocknet@gmail.com'
 
 export const SOCIALS = [
   {

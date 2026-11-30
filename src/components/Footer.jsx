@@ -61,13 +61,6 @@ export function Footer() {
             </div>
 
             <div className="cta__actions">
-              <a className="btn btn--ghost" href={`mailto:${EMAIL}`}>
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                  <rect x="3" y="5" width="18" height="14" rx="2.5" />
-                  <path d="M3.5 7l8.5 6 8.5-6" />
-                </svg>
-                Soporte de las apps
-              </a>
               <button className="btn btn--ghost" onClick={copy} type="button">
                 {copied ? (
                   <>
@@ -100,11 +93,6 @@ export function Footer() {
 
           <nav className="footer__links" aria-label="Enlaces del pie">
             <a href="#creador">Contenido</a>
-            {/*
-              LA PRIVACIDAD SIGUE VIVA (decisión de Abraham: *"la privacidad
-              sigue existiendo"*). Solo se fue lo de las aplicaciones del sitio.
-            */}
-            <a href="/vprex-privacidad.html">Privacidad</a>
           </nav>
 
           <div className="footer__socials" aria-label="Redes sociales">
