@@ -10,8 +10,13 @@ name: BCV Rate
 #
 #     https://alg-abrahamgamargo.github.io/vprex/bcv.json
 #
-# ⚠️ Solo AÑADE dos archivos (este workflow y vprex/bcv.json).
+# ⚠️ Solo toca dos archivos (este workflow y vprex/bcv.json).
 #    NO modifica nada de lo que ya existe en el sitio.
+#
+# 🔴 IMPORTANTE (corregido el 05/12/2026): el commit NO lleva [skip ci].
+#    Antes sí lo llevaba y por eso la web se quedó congelada: Pages no publica
+#    archivos por su cuenta, solo cuando corre `deploy.yml`. Cada commit de
+#    este workflow ahora dispara ese despliegue.
 #
 # Si el BCV cambia su página, el JSON pasa a tener `"status": "error"` y la
 # app sigue usando DolarApi.com como siempre. Nunca rompe nada.
@@ -43,9 +48,16 @@ jobs:
         shell: bash
         run: node .github/scripts/bcv-rate.mjs
 
-      # El commit lleva [skip ci] para no disparar el despliegue del sitio.
-      # Aun así el commit actualiza el JSON en la rama, y el siguiente
-      # despliegue (o el propio Pages) lo publica.
+      # ⚠️ SIN [skip ci] A PROPÓSITO.
+      #
+      # Antes el commit llevaba [skip ci] para "no disparar el despliegue".
+      # Eso congelaba la fecha en la web: GitHub Pages NO publica los archivos
+      # por sí solo, solo cuando corre el workflow de Pages. Resultado real:
+      # el JSON del repo se actualizaba cada 30 min pero la web seguía con la
+      # copia del 30/11/2026 durante días, y la app no veía la tasa nueva.
+      #
+      # Ahora cada commit dispara `deploy.yml` y Pages publica el JSON nuevo
+      # en menos de un minuto. Es un commit cada 30 min como máximo.
       - name: Publicar el JSON
         shell: bash
         run: |
@@ -57,5 +69,24 @@ jobs:
             echo "Sin cambios en el JSON."
             exit 0
           fi
-          git commit -m "chore(bcv): actualizar tasa $(date -u +%Y-%m-%dT%H:%M)Z [skip ci]"
+          git commit -m "chore(bcv): actualizar tasa $(date -u +%Y-%m-%dT%H:%M)Z"
           git push
+
+      # Red de seguridad: si el push NO disparó el deploy (un push hecho con
+      # el GITHUB_TOKEN por defecto no dispara otros workflows), se lanza a
+      # mano.
+      #
+      # OPCIONAL: si añades en el repo el secret `PAGE_DEPLOY_TOKEN` (token
+      # personal con "Contents: read" y "Pages: write"), este paso fuerza
+      # el despliegue siempre. Si no existe, se salta sin romper nada.
+      - name: Forzar despliegue de Pages
+        if: ${{ secrets.PAGE_DEPLOY_TOKEN != '' }}
+        env:
+          PAGE_DEPLOY_TOKEN: ${{ secrets.PAGE_DEPLOY_TOKEN }}
+        shell: bash
+        run: |
+          curl -fsS -X POST \
+            -H "Authorization: Bearer $PAGE_DEPLOY_TOKEN" \
+            -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/${GITHUB_REPOSITORY}/actions/workflows/deploy.yml/dispatches" \
+            -d '{"ref":"main"}'
