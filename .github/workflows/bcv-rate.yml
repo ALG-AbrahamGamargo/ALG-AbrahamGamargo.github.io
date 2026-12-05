@@ -76,15 +76,21 @@ jobs:
       # el GITHUB_TOKEN por defecto no dispara otros workflows), se lanza a
       # mano.
       #
-      # OPCIONAL: si añades en el repo el secret `PAGE_DEPLOY_TOKEN` (token
-      # personal con "Contents: read" y "Pages: write"), este paso fuerza
-      # el despliegue siempre. Si no existe, se salta sin romper nada.
-      - name: Forzar despliegue de Pages
-        if: ${{ secrets.PAGE_DEPLOY_TOKEN != '' }}
+      # OPCIONAL: añade en el repo el secret `PAGE_DEPLOY_TOKEN` (token
+      # personal con "Contents: read" y "Pages: write"). Si existe, este paso
+      # fuerza el despliegue. Si NO existe, el `curl` falla pero el step
+      # lleva `continue-on-error: true`, así que el workflow queda en verde.
+      - name: Forzar despliegue de Pages (opcional)
+        if: always()
+        continue-on-error: true
         env:
           PAGE_DEPLOY_TOKEN: ${{ secrets.PAGE_DEPLOY_TOKEN }}
         shell: bash
         run: |
+          if [ -z "$PAGE_DEPLOY_TOKEN" ]; then
+            echo "Sin PAGE_DEPLOY_TOKEN: se omite (opcional)."
+            exit 0
+          fi
           curl -fsS -X POST \
             -H "Authorization: Bearer $PAGE_DEPLOY_TOKEN" \
             -H "Accept: application/vnd.github+json" \
